@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ml"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>കുടുക്ക ചാർട്ട്</title>
+<meta name="claude:search" content="A savings challenge chart in Malayalam and English. Set a goal, get a sheet of money boxes, cross them off as you deposit, and see what is left. Also called a savings tracker or money box chart.">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Malayalam:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;--bg:#e8f1ec;--card:#fbfefc;--ink:#14324a;--line:#9bb8ab;--pen:#c0264a;color-scheme:light;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1d24;--card:#152a33;--ink:#e3f0ea;--line:#3d5f63;--pen:#ff7794;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0e1d24;--card:#152a33;--ink:#e3f0ea;--line:#3d5f63;--pen:#ff7794;color-scheme:dark}
+*{box-sizing:inherit}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Anek Malayalam",sans-serif}
+main{max-width:34rem;margin:auto;padding:1rem}
+header{display:flex;justify-content:space-between;align-items:center}h1{font-size:1.6rem;font-weight:800;margin:.3rem 0}
+button,input{font:inherit;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:6px;padding:.55rem .8rem}
+button{cursor:pointer}.go{background:var(--ink);color:var(--card);font-weight:600}
+form{display:grid;gap:.5rem;margin:1rem 0}
+section{margin-top:1.5rem;border-top:3px double var(--line);padding-top:.8rem}
+h2{margin:0;font-size:1.2rem}.left{font-size:2.2rem;font-weight:800}
+progress{width:100%;accent-color:var(--pen)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(3.6rem,1fr));margin:.6rem 0;border-top:1px solid var(--line);border-left:1px solid var(--line);background:var(--card)}
+.grid button{border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;padding:0;height:3rem;position:relative;background:none}
+.grid [aria-pressed=true]::after{content:"✕";position:absolute;inset:0;display:grid;place-items:center;font-size:2.4rem;color:var(--pen);transform:rotate(-6deg)}
+:root,:root[data-theme],:root:not([data-theme=light]){--bg:#07142a;--card:#10213d;--ink:#fff3c4;--line:#4a5a78;--pen:#c0103c;color-scheme:dark}
+main{padding:.6rem}h1,h2{color:#ffd91a}progress{accent-color:#ffc21a}
+.grid{grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;border:0;background:none}
+.grid button{border:0;border-radius:6px;height:auto;aspect-ratio:1;font-size:clamp(.65rem,2.9vw,.95rem);font-weight:800;color:#111}
+.grid [aria-pressed=true]{opacity:.65}
+#p{width:100%;margin-bottom:.5rem}
+</style></head><body><main>
+<header><h1 id="h"></h1><button id="lang"></button></header>
+<p id="sub"></p>
+<p><button id="auth" disabled>Sign in with Google</button> <span id="who" role="status"></span></p>
+<form id="af"><input id="em" type="email" placeholder="Email" autocomplete="email" required><input id="pw" type="password" placeholder="Password (6+ characters)" autocomplete="current-password" minlength="6" required><button class="go" name="in">Log in</button><button name="new">Create account</button><button type="button" id="reset">Forgot password?</button></form>
+<form id="f"><input id="n" maxlength="40" required><input id="g" type="number" inputmode="numeric" min="100" max="100000" step="10" required><button class="go" id="add"></button></form>
+<button class="go" id="p"></button><p id="msg" role="status"></p><div id="list"></div>
+</main><script>
+const T={ml:{h:"കുടുക്ക ചാർട്ട്",sub:"പൈസ ഇടുമ്പോൾ ഒരു കളം വെട്ടൂ.",n:"എന്തിനാണ്? (ഉദാ: ഫോൺ)",g:"എത്ര രൂപ?",add:"ചാർട്ട് ചേർക്കൂ",left:"ബാക്കി",of:"ആകെ",done:"ലക്ഷ്യം എത്തി!",del:"ചാർട്ട് മായ്ക്കൂ",sure:"മായ്ക്കാൻ വീണ്ടും അമർത്തൂ",err:"സേവ് ചെയ്യാൻ കഴിഞ്ഞില്ല.",other:"English",p:"100 കളം ചാർട്ട് (₹1,01,000)",pn:"2027 സേവിങ്സ്"},
+en:{h:"Kudukka chart",sub:"Cross off a box each time you put money away.",n:"What is it for? (e.g. phone)",g:"How many rupees?",add:"Add chart",left:"Left",of:"of",done:"Goal reached!",del:"Delete chart",sure:"Tap again to delete",err:"Could not save on this device.",other:"മലയാളം",p:"100-box chart (₹1,01,000)",pn:"2027 savings"}};
+let S={l:"ml",c:[]};try{S=JSON.parse(localStorage.getItem("kudukka"))||S}catch(e){}
+const $=i=>document.getElementById(i),money=v=>"₹"+v.toLocaleString("en-IN");
+const save=()=>{try{localStorage.setItem("kudukka",JSON.stringify(S))}catch(e){$("msg").textContent=T[S.l].err}if(window.push)window.push()};
+function boxes(g){const d=g<=5000?[50,100,200]:g<=25000?[100,200,500]:[500,1000,2000],a=[];let r=g;while(r>0){const o=d.filter(x=>x<=r),v=o.length?o[Math.random()*o.length|0]:r;a.push([v,0]);r-=v}return a}
+function el(t,x,c){const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e}
+function draw(){const t=T[S.l];document.documentElement.lang=S.l;
+for(const k of["h","sub","add","p"])$(k).textContent=t[k];$("lang").textContent=t.other;$("n").placeholder=t.n;$("g").placeholder=t.g;
+$("list").replaceChildren(...S.c.map((c,i)=>{const s=el("section"),got=c.b.reduce((a,b)=>a+(b[1]?b[0]:0),0),grid=el("div","","grid");
+const p=el("progress");p.max=c.g;p.value=got;
+c.b.forEach((b,j)=>{const x=el("button",b[0]);x.setAttribute("aria-pressed",!!b[1]);x.style.background=`hsl(44,100%,${80-25*j/c.b.length}%)`;x.onclick=()=>{b[1]^=1;save();draw();$("list").children[i].querySelectorAll(".grid button")[j].focus({preventScroll:true})};grid.append(x)});
+const d=el("button",t.del);d.onclick=()=>{if(d.textContent!==t.sure){d.textContent=t.sure;return}S.c.splice(i,1);save();draw()};
+s.append(el("h2",c.n),el("div",got===c.g?t.done:t.left+" "+money(c.g-got),"left"),el("div",money(got)+" / "+money(c.g)),p,grid,d);return s}))}
+$("f").onsubmit=e=>{e.preventDefault();const g=+$("g").value;S.c.unshift({n:$("n").value,g,b:boxes(g)});save();e.target.reset();draw()};
+$("p").onclick=()=>{S.c.unshift({n:T[S.l].pn,g:101000,b:Array.from({length:100},(_,i)=>[(i+1)*20,0])});save();draw()};
+$("lang").onclick=()=>{S.l=S.l==="ml"?"en":"ml";save();draw()};
+draw();
+</script><script type="module">
+const V="https://www.gstatic.com/firebasejs/12.0.0/firebase-";
+const [A,U,F]=await Promise.all(["app","auth","firestore"].map(n=>import(V+n+".js")));
+const app=A.initializeApp({apiKey:"AIzaSyBdI9LjRXdqCbDMnHs2QIBy6xpcMXgf29k",authDomain:"kudukka-savings.firebaseapp.com",projectId:"kudukka-savings",storageBucket:"kudukka-savings.firebasestorage.app",messagingSenderId:"17782050338",appId:"1:17782050338:web:aeecca457992336a2e847b"});
+const auth=U.getAuth(app),db=F.initializeFirestore(app,{localCache:F.persistentLocalCache()});
+const btn=document.getElementById("auth"),who=document.getElementById("who");
+const fail=e=>who.textContent="Sync error: "+(e.code||e.message);
+let ref=null,ready=false,stop=null;
+window.push=()=>{if(ready)F.setDoc(ref,{data:JSON.stringify(S.c)}).catch(fail)};
+btn.disabled=false;
+btn.onclick=async()=>{try{
+if(!auth.currentUser)await U.signInWithPopup(auth,new U.GoogleAuthProvider());
+else{if(!navigator.onLine){who.textContent="Go online before signing out.";return}
+await F.waitForPendingWrites(db);await U.signOut(auth);S.c=[];delete S.u;save();draw()}
+}catch(e){fail(e)}};
+const $=i=>document.getElementById(i);
+const msg={"auth/email-already-in-use":"This email already has an account. Log in or use Google.","auth/invalid-credential":"Wrong email or password.","auth/weak-password":"Use at least 6 characters.","auth/operation-not-allowed":"Email login is not enabled in Firebase yet."};
+const show=e=>who.textContent=msg[e.code]||"Error: "+(e.code||e.message);
+$("af").onsubmit=async e=>{e.preventDefault();const make=e.submitter&&e.submitter.name==="new";who.textContent="Please wait…";
+try{await (make?U.createUserWithEmailAndPassword:U.signInWithEmailAndPassword)(auth,$("em").value,$("pw").value);e.target.reset()}catch(x){show(x)}};
+$("reset").onclick=async()=>{if(!$("em").reportValidity())return;try{await U.sendPasswordResetEmail(auth,$("em").value);who.textContent="If that account exists, a reset email is on its way. Check spam too."}catch(x){show(x)}};
+U.onAuthStateChanged(auth,u=>{
+$("af").style.display=u?"none":"";
+if(stop)stop();stop=null;ready=false;
+btn.textContent=u?"Sign out":"Sign in with Google";who.textContent=u?u.email:"";
+if(!u)return;
+ref=F.doc(db,"users",u.uid);
+stop=F.onSnapshot(ref,{includeMetadataChanges:true},d=>{
+if(!d.exists()&&d.metadata.fromCache)return;
+const cloud=d.exists()?JSON.parse(d.data().data):[];
+const first=!ready&&!S.u;ready=true;
+const mine=first?S.c:[];
+if(d.exists())S.c=mine.concat(cloud);
+S.u=u.uid;
+if(mine.length||!d.exists())window.push();
+try{localStorage.setItem("kudukka",JSON.stringify(S))}catch(e){}
+draw()},fail)});
+</script>
+</body></html>
